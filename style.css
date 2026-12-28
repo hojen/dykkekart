@@ -1,0 +1,769 @@
+/* Dykkekart – Ishavsbyen dykkerklubb */
+
+/* ---------- Farger og typografi ---------- */
+
+:root {
+  color-scheme: light dark;
+
+  --surface: #ffffff;
+  --surface-soft: #edf4f6;
+  --ink: #0f1c21;
+  --muted: #53666d;
+  --line: #d6e1e5;
+  --sea: #b7d9e6;
+
+  --brand: #0b3b4b;
+  --accent: #d7262e;
+  --ok: #2e9a4b;
+  --focus: #4cc3e8;
+
+  /* Vanskelighetsgrad, som løypefarger: grønn, blå, rød, svart */
+  --difficulty-0: #8a9aa0;
+  --difficulty-1: #2e9a4b;
+  --difficulty-2: #1f6fd1;
+  --difficulty-3: #d7262e;
+  --difficulty-4: #15191b;
+
+  --font: Barlow, "Segoe UI", system-ui, sans-serif;
+  --font-heading: "Barlow Semi Condensed", Barlow, system-ui, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #0d1b21;
+    --surface-soft: #132730;
+    --ink: #e4edf0;
+    --muted: #93a8af;
+    --line: #22373f;
+    --sea: #0a2631;
+  }
+}
+
+/* ---------- Grunnstil ---------- */
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--ink);
+  font: 16px/1.5 var(--font);
+}
+
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+h2 { font-size: 32px; }
+h3 { font-size: 22px; margin-top: 28px; }
+
+p { margin: 8px 0 0; }
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+[hidden] { display: none !important; }
+
+.muted { color: var(--muted); }
+
+/* ---------- Knapper ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover { border-color: var(--muted); }
+.button:disabled { opacity: 0.55; cursor: default; }
+
+.button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.button.primary:hover { filter: brightness(1.08); }
+
+.button.on-dark {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: transparent;
+  color: #fff;
+}
+
+/* Knapp som ser ut som en lenke */
+.link,
+.back-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.link { text-decoration: underline; }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.button-row.end { justify-content: flex-end; }
+
+/* ---------- Toppfeltet ---------- */
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 16px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  background: var(--brand);
+  color: #fff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand svg { width: 40px; }
+
+.brand strong {
+  display: block;
+  font: 700 30px/1 var(--font-heading);
+}
+
+.brand small {
+  display: block;
+  color: #9cc5d1;
+  font-size: 14px;
+}
+
+#search {
+  width: min(270px, 100%);
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+}
+
+#search::placeholder { color: #a8c8d2; }
+
+/* ---------- Oppsett: kart til venstre, panel til høyre ---------- */
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 430px);
+  flex: 1;
+  min-height: 0;
+}
+
+#panel {
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+}
+
+#panel > * { padding: 18px 20px; }
+
+/* ---------- Listen og filtrene ---------- */
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* Avkrysningen er usynlig. Hele brikken viser om den er valgt. */
+.chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--surface);
+}
+
+.chip:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Fargeprikk for vanskelighetsgrad: i brikker, lister, merkelapper og på kartet */
+.dot,
+.pin,
+.chips.difficulty .chip::before {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dot, var(--difficulty-0));
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--muted);
+}
+
+.chips.difficulty .chip::before { content: ""; }
+
+.difficulty-1, .chips.difficulty .chip:nth-child(1) { --dot: var(--difficulty-1); }
+.difficulty-2, .chips.difficulty .chip:nth-child(2) { --dot: var(--difficulty-2); }
+.difficulty-3, .chips.difficulty .chip:nth-child(3) { --dot: var(--difficulty-3); }
+.difficulty-4, .chips.difficulty .chip:nth-child(4) { --dot: var(--difficulty-4); }
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+
+.filter-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.filter-row select { width: auto; }
+
+.filter-row input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+
+#site-list {
+  margin: 14px -20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 20px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.site-item:hover,
+.site-item.selected { background: var(--surface-soft); }
+
+.site-item .dot { margin-top: 7px; }
+
+.site-item strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.site-item small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.message {
+  padding: 24px 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.message:empty { display: none; }
+
+/* ---------- Ett dykkested ---------- */
+
+.subtitle {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.tag.strong {
+  border-color: transparent;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Nøkkeltallene: dybde, sikt, strøm og båttrafikk */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.figures > div {
+  padding: 10px 14px;
+  background: var(--surface);
+}
+
+.figures > div > span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.figures strong { font: 700 28px/1.15 var(--font-heading); }
+
+.figures .level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  color: var(--ink);
+  font: 600 18px/1.2 var(--font);
+}
+
+.bars {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.bars i {
+  width: 16px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.bars i.on { background: var(--accent); }
+
+dl { margin: 0; }
+
+dt {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+dd {
+  margin: 2px 0 0;
+  white-space: pre-line;
+}
+
+.nudge {
+  margin-top: 10px;
+  padding: 4px 12px;
+  border-left: 4px solid var(--accent);
+  border-radius: 4px;
+  background: var(--surface-soft);
+}
+
+.nudge .link { color: var(--ink); }
+
+.coordinates {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.coordinates span {
+  display: block;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.meta {
+  margin-top: 26px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Skjema ---------- */
+
+.field {
+  display: block;
+  margin-top: 14px;
+}
+
+.field > span:first-child,
+legend {
+  display: block;
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+fieldset {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset .chips { margin-top: 0; }
+
+input:not([type="checkbox"], [type="radio"]),
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+[aria-invalid="true"] { border-color: var(--accent) !important; }
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.with-button {
+  display: flex;
+  gap: 8px;
+}
+
+.hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.hint.ok { color: var(--ok); }
+
+.hint.error,
+.error {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Lagre og Avbryt følger med nederst i panelet */
+.form-bar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 24px -20px -18px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.form-bar .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---------- Dialoger og meldinger ---------- */
+
+dialog {
+  width: min(420px, calc(100% - 32px));
+  padding: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+
+dialog::backdrop { background: rgba(5, 20, 26, 0.55); }
+
+dialog h2 { font-size: 26px; }
+
+/* Nede til venstre, over kartet, så den ikke dekker knappene i panelet */
+#toast {
+  position: fixed;
+  bottom: 28px;
+  left: 16px;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: calc(100% - 32px);
+  min-height: 48px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+#toast button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Kartet (Leaflet) ---------- */
+
+.leaflet-container {
+  background: var(--sea);
+  font: 14px/1.4 var(--font);
+}
+
+.leaflet-bar a,
+.leaflet-bar a:hover,
+.locate-button {
+  border-color: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+  background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+  color: var(--muted);
+}
+
+.leaflet-control-attribution a { color: var(--muted); }
+.leaflet-control-scale-line { border-color: var(--ink); color: var(--ink); }
+
+/* Kartvelgeren er Leaflets egen, stilt som en rad med knapper */
+.leaflet-control-layers {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+}
+
+.leaflet-control-layers-base { display: flex; }
+
+.leaflet-control-layers-base label {
+  padding: 0 12px;
+  border-left: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 40px;
+  cursor: pointer;
+}
+
+.leaflet-control-layers-base label:first-child { border-left: 0; }
+
+.leaflet-control-layers-base label:has(input:checked) {
+  background: var(--brand);
+  color: #fff;
+}
+
+.leaflet-control-layers-base label:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.leaflet-control-layers-selector {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.locate-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  background-clip: padding-box;
+  cursor: pointer;
+}
+
+/* Markører */
+.pin {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 3px;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.pin.selected {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 3px var(--accent), 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.parking-pin {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 5px;
+  background: #1f5fbf;
+  color: #fff;
+  font: 700 15px/1 var(--font);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.map-label {
+  padding: 1px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #0f1c21;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.map-label::before { display: none; }
+.labels-hidden .map-label { display: none; }
+
+/* Mens et punkt velges i kartet: sikte som peker, og klikk går gjennom markørene */
+.picking { cursor: crosshair !important; }
+.picking .marker { pointer-events: none; }
+
+/* ---------- Smal skjerm: kartet øverst, panelet under ---------- */
+
+@media (max-width: 860px) {
+  html,
+  body {
+    height: auto;
+  }
+
+  body {
+    display: block;
+    overflow: auto;
+  }
+
+  main { display: block; }
+
+  #map {
+    height: 55vh;
+    height: 55svh;
+  }
+
+  #panel {
+    overflow: visible;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  #search {
+    order: 1;
+    width: 100%;
+  }
+
+  .form-bar { position: static; }
+
+  .leaflet-control-layers-base label { padding: 0 9px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

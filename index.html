@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dykkekart – Ishavsbyen dykkerklubb</title>
+  <meta name="description" content="Dykkesteder i Tromsø og omegn med dybde, forhold, parkering og adkomst. Lagt inn av medlemmene i Ishavsbyen dykkerklubb.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Crect width='36' height='28' rx='2' fill='%23d7262e'/%3E%3Cpath d='M0 0h7l29 22v6h-7L0 6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Dykkekart, til oversikten">
+      <svg viewBox="0 0 36 28" aria-hidden="true">
+        <rect width="36" height="28" rx="2" fill="#d7262e"/>
+        <path d="M0 0h7l29 22v6h-7L0 6z" fill="#fff"/>
+      </svg>
+      <span><strong>Dykkekart</strong><small>Ishavsbyen dykkerklubb</small></span>
+    </a>
+    <input id="search" name="search" form="filters" type="search" autocomplete="off"
+           placeholder="Søk etter sted eller område" aria-label="Søk etter sted eller område">
+    <button id="add-site" class="button primary" type="button">+ Nytt dykkested</button>
+    <button id="account" class="button on-dark" type="button">Logg inn</button>
+  </header>
+
+  <main>
+    <div id="map" aria-label="Kart over dykkesteder"></div>
+
+    <aside id="panel">
+
+      <!-- Listen over dykkesteder, med filtre -->
+      <section data-view="list">
+        <form id="filters">
+          <div class="title-row">
+            <h2 id="list-title">Dykkesteder</h2>
+            <button id="reset-filters" class="link" type="reset" hidden>Nullstill filtre</button>
+          </div>
+          <div class="chips" data-chips="types" data-type="checkbox" role="group" aria-label="Type dykk"></div>
+          <div class="chips difficulty" data-chips="difficulty" data-type="checkbox" role="group" aria-label="Vanskelighetsgrad"></div>
+          <div class="filter-row">
+            <label>Mitt sertifikat
+              <select name="certification"><option value="0">Vis alle</option></select>
+            </label>
+            <label><input type="checkbox" name="in_view"> Bare i kartutsnittet</label>
+          </div>
+        </form>
+        <ul id="site-list"></ul>
+        <p id="list-message" class="message"></p>
+      </section>
+
+      <!-- Ett dykkested. Innholdet lages i app.js. -->
+      <section id="detail" data-view="detail" hidden></section>
+
+      <!-- Nytt eller endret dykkested. Feltnavnene er de samme som kolonnene i databasen. -->
+      <form id="site-form" data-view="form" hidden novalidate>
+        <button class="back-link" type="button" data-cancel>← Avbryt</button>
+        <h2 id="form-title">Nytt dykkested</h2>
+
+        <label class="field"><span>Navn på stedet</span>
+          <input name="name" maxlength="120" autocomplete="off" placeholder="F.eks. Vraket ved Steinodden">
+        </label>
+        <label class="field"><span>Område</span>
+          <input name="area" maxlength="120" autocomplete="off" placeholder="F.eks. Kvaløya">
+        </label>
+        <label class="field"><span>Koordinater</span>
+          <span class="with-button">
+            <input name="position" autocomplete="off" placeholder="69.6503, 18.9560">
+            <button class="button" type="button" data-pick="position">Velg i kartet</button>
+          </span>
+        </label>
+        <p class="hint" id="position-hint"></p>
+
+        <h3>Praktisk</h3>
+        <p class="hint">Det som gjør det lett for andre å planlegge turen.</p>
+        <label class="field"><span>Parkering</span>
+          <textarea name="parking" maxlength="2000" placeholder="Hvor, hvor mange biler, avgift"></textarea>
+        </label>
+        <label class="field"><span>Hvor parkeringen ligger (valgfritt)</span>
+          <span class="with-button">
+            <input name="parking_position" autocomplete="off" placeholder="69.6489, 18.9551">
+            <button class="button" type="button" data-pick="parking_position">Velg i kartet</button>
+          </span>
+        </label>
+        <p class="hint" id="parking_position-hint"></p>
+        <label class="field"><span>Gangavstand fra parkering til vannet (m)</span>
+          <input name="walk_m" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field"><span>Adkomst</span>
+          <textarea name="access" maxlength="2000" placeholder="Sti, terreng, bæring av utstyr, hensyn til naboer"></textarea>
+        </label>
+        <fieldset>
+          <legend>Inn og ut av vannet</legend>
+          <div class="chips" data-chips="entry_types" data-type="checkbox"></div>
+        </fieldset>
+        <label class="field"><span>Mer om inn og ut av vannet</span>
+          <textarea name="entry" maxlength="2000" placeholder="Hva som er glatt, flo og fjære, alternativ oppgang"></textarea>
+        </label>
+        <label class="field"><span>Annet å vite</span>
+          <textarea name="other" maxlength="2000" placeholder="Fredning og regler, luftfylling, toalett"></textarea>
+        </label>
+
+        <h3>Dykket</h3>
+        <fieldset>
+          <legend>Type dykk</legend>
+          <div class="chips" data-chips="types" data-type="checkbox"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Vanskelighetsgrad</legend>
+          <div class="chips difficulty" data-chips="difficulty" data-type="radio"></div>
+        </fieldset>
+        <label class="field"><span>Anbefalt sertifisering</span>
+          <select name="certification"><option value="0">Ikke oppgitt</option></select>
+        </label>
+        <div class="field-row">
+          <label class="field"><span>Dybde fra (m)</span>
+            <input name="depth_min" inputmode="decimal" autocomplete="off">
+          </label>
+          <label class="field"><span>Maks dybde (m)</span>
+            <input name="depth_max" inputmode="decimal" autocomplete="off">
+          </label>
+          <label class="field"><span>Typisk sikt (m)</span>
+            <input name="visibility" inputmode="decimal" autocomplete="off">
+          </label>
+        </div>
+        <label class="field"><span>Hva ser man?</span>
+          <textarea name="description" maxlength="5000" placeholder="Rute, dybdeprofil, liv, vrakets historie"></textarea>
+        </label>
+
+        <h3>Forhold</h3>
+        <fieldset>
+          <legend>Bunnforhold</legend>
+          <div class="chips" data-chips="bottom" data-type="checkbox"></div>
+        </fieldset>
+        <label class="field"><span>Mer om bunnen</span>
+          <input name="bottom_note" maxlength="500" autocomplete="off" placeholder="F.eks. svaberg ned til 12 m, så skrånende sand">
+        </label>
+        <fieldset>
+          <legend>Strøm</legend>
+          <div class="chips" data-chips="current_strength" data-type="radio"></div>
+        </fieldset>
+        <label class="field"><span>Mer om strømmen</span>
+          <input name="current_note" maxlength="500" autocomplete="off" placeholder="F.eks. dykk ved stillestrøm, ca. 1 time etter høyvann">
+        </label>
+        <fieldset>
+          <legend>Båttrafikk</legend>
+          <div class="chips" data-chips="boat_traffic" data-type="radio"></div>
+        </fieldset>
+        <label class="field"><span>Mer om båttrafikken</span>
+          <input name="traffic_note" maxlength="500" autocomplete="off" placeholder="F.eks. farled 50 m ut, bruk bøye og dykkerflagg">
+        </label>
+
+        <div class="form-bar">
+          <p id="form-error" class="error" role="alert" hidden></p>
+          <button id="save" class="button primary">Lagre</button>
+          <button class="button" type="button" data-cancel>Avbryt</button>
+        </div>
+      </form>
+
+    </aside>
+  </main>
+
+  <div id="toast" role="status" hidden></div>
+
+  <!-- Innlogging for medlemmer -->
+  <dialog id="join-dialog">
+    <form id="join-form">
+      <h2>Logg inn som medlem</h2>
+      <p>Skriv navnet ditt og klubbkoden, så kan du legge inn og oppdatere dykkesteder. Du trenger bare gjøre det én gang på denne enheten.</p>
+      <label class="field"><span>Navn</span>
+        <input name="name" maxlength="80" autocomplete="name" required>
+      </label>
+      <label class="field"><span>Klubbkode</span>
+        <input name="code" autocomplete="off" autocapitalize="none" required>
+      </label>
+      <p class="hint">Koden får du av styret i Ishavsbyen dykkerklubb.</p>
+      <p id="join-error" class="error" role="alert" hidden></p>
+      <div class="button-row end">
+        <button class="button" type="button" data-close>Avbryt</button>
+        <button class="button primary">Logg inn</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Kontoen til den som er logget inn. Klubbkoden kan bare byttes av administratorer. -->
+  <dialog id="account-dialog">
+    <h2>Din konto</h2>
+    <p id="account-name"></p>
+    <form id="club-code-form" hidden>
+      <label class="field"><span>Ny klubbkode (minst 6 tegn)</span>
+        <span class="with-button">
+          <input name="code" minlength="6" maxlength="40" autocomplete="off" autocapitalize="none" required>
+          <button class="button">Bytt kode</button>
+        </span>
+      </label>
+    </form>
+    <div class="button-row end">
+      <button id="sign-out" class="button" type="button">Logg ut</button>
+      <button class="button primary" type="button" data-close>Lukk</button>
+    </div>
+  </dialog>
+
+</body>
+</html>

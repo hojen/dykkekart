@@ -1,0 +1,57 @@
+# Dykkekart – Ishavsbyen dykkerklubb
+
+Et kart over dykkesteder i Tromsø og omegn. Alle kan se kartet. Medlemmer av
+klubben kan legge inn og oppdatere steder med dybde, forhold og praktisk info
+som parkering, adkomst og hvordan man kommer seg inn og ut av vannet.
+
+## Slik er det bygget
+
+Siden er ren HTML, CSS og JavaScript uten byggesteg. Den ligger på GitHub Pages,
+og dataene ligger i en Supabase-database.
+
+| Fil | Innhold |
+|---|---|
+| `index.html` | Markup: toppfelt, kart, panel, skjema og dialoger |
+| `style.css` | All stil, med lyst og mørkt tema |
+| `app.js` | Liste, detaljvisning, skjema og innlogging |
+| `map.js` | Kartet (Leaflet), bakgrunnskartene og markørene |
+| `db.js` | All kontakt med Supabase |
+| `coords.js` | Tolking og formatering av koordinater |
+| `config.js` | Adressen og den offentlige nøkkelen til Supabase |
+| `database.sql` | Tabeller, regler og funksjoner i databasen |
+
+Bakgrunnskartene kommer fra Kartverket (kart, sjøkart og gråtone) og Esri (flyfoto).
+
+## Innlogging med klubbkode
+
+Medlemmer skriver navnet sitt og klubbkoden, én gang per mobil eller PC. Det
+trengs ingen e-post eller passord. Bak kulissene får nettleseren en anonym
+bruker i Supabase, og riktig klubbkode gir den brukeren en profil.
+
+| | Uten innlogging | Medlem | Administrator |
+|---|---|---|---|
+| Se kartet | ✓ | ✓ | ✓ |
+| Legge inn og endre steder | | ✓ | ✓ |
+| Slette steder | | Bare egne | Alle |
+| Bytte klubbkode | | | ✓ |
+
+Den som logger inn med **administratorkoden** i stedet for klubbkoden, blir
+administrator.
+
+## For administratorer
+
+Dette gjøres i Supabase, under **SQL Editor**:
+
+- **Se kodene:** `select * from private.club;`
+- **Bytte administratorkode:** `update private.club set admin_code = 'ny-lang-kode' where only_row;`
+- **Fjerne et medlem:** slett brukeren under **Authentication → Users**.
+- **Hente fram gammel tekst** etter en endring eller sletting:
+  `select * from private.site_history order by changed_at desc;`
+
+Klubbkoden for medlemmer byttes enklest på selve nettsiden: logg inn med
+administratorkoden, trykk på navnet ditt øverst og skriv inn ny kode.
+
+## Oppdatere siden
+
+Endre filen på GitHub (blyanten øverst til høyre i filen) og velg
+*Commit changes*. Siden oppdateres etter et minutt eller to.
