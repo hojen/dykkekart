@@ -1,0 +1,23 @@
+# Holder databasen våken. Gratisplanen i Supabase setter prosjekter på pause
+# etter en uke uten trafikk, og da virker ikke kartet før noen starter det igjen.
+name: Vekker
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # hver dag kl. 05:17 UTC
+  workflow_dispatch: # kan også startes for hånd under Actions
+
+permissions: {}
+
+jobs:
+  vekk:
+    runs-on: ubuntu-latest
+    env: # samme adresse og offentlige nøkkel som i config.js
+      SUPABASE_URL: https://vqygskzqzcgaljdrgvun.supabase.co
+      SUPABASE_KEY: sb_publishable_-wAdcUGPUp1XWubZ33B7Gw_oNqm4P5l
+    steps:
+      - name: Hent ett dykkested fra databasen
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --header "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/sites?select=id&limit=1"
