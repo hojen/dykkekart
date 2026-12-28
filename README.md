@@ -4,6 +4,8 @@ Et kart over dykkesteder i Tromsø og omegn. Alle kan se kartet. Medlemmer av
 klubben kan legge inn og oppdatere steder med dybde, forhold og praktisk info
 som parkering, adkomst og hvordan man kommer seg inn og ut av vannet.
 
+**Kartet ligger på <https://hojen.github.io/dykkekart/>**
+
 ## Slik er det bygget
 
 Siden er ren HTML, CSS og JavaScript uten byggesteg. Den ligger på GitHub Pages,
