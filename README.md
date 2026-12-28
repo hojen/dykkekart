@@ -21,6 +21,7 @@ og dataene ligger i en Supabase-database.
 | `coords.js` | Tolking og formatering av koordinater |
 | `config.js` | Adressen og den offentlige nøkkelen til Supabase |
 | `database.sql` | Tabeller, regler og funksjoner i databasen |
+| `.github/workflows/vekker.yml` | Daglig jobb som holder databasen våken |
 
 Bakgrunnskartene kommer fra Kartverket (kart, sjøkart og gråtone) og Esri (flyfoto).
 
@@ -52,6 +53,16 @@ Dette gjøres i Supabase, under **SQL Editor**:
 
 Klubbkoden for medlemmer byttes enklest på selve nettsiden: logg inn med
 administratorkoden, trykk på navnet ditt øverst og skriv inn ny kode.
+
+## Vekkeren
+
+Gratisplanen i Supabase setter et prosjekt på pause etter en uke uten trafikk.
+Derfor henter en jobb på GitHub ett dykkested fra databasen hver morgen. Du
+finner den under **Actions → Vekker**.
+
+- **GitHub slår av jobben** etter 60 dager uten endringer i kodelageret, og
+  sender en e-post først. Trykk *Enable workflow* under Actions for å slå den på igjen.
+- **Hvis kartet likevel står stille:** åpne prosjektet i Supabase og trykk *Restore project*.
 
 ## Oppdatere siden
 
