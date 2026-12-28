@@ -183,6 +183,10 @@ create trigger log_site_change after update or delete on public.sites
 alter table public.profiles enable row level security;
 alter table public.sites enable row level security;
 
+-- Tabellene i «private» har ingen regler: de nås bare gjennom funksjonene over
+alter table private.club enable row level security;
+alter table private.site_history enable row level security;
+
 -- Alle kan se kartet og navnene på dem som har bidratt.
 -- Profiler lages og endres bare gjennom join_club.
 create policy "Alle kan se navn" on public.profiles
