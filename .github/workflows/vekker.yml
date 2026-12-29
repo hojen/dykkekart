@@ -16,8 +16,9 @@ jobs:
       SUPABASE_URL: https://vqygskzqzcgaljdrgvun.supabase.co
       SUPABASE_KEY: sb_publishable_-wAdcUGPUp1XWubZ33B7Gw_oNqm4P5l
     steps:
-      - name: Hent ett dykkested fra databasen
+      # Dykkestedene er bare for medlemmer, så jobben spør om den er medlem. Svaret er nei.
+      - name: Still databasen et spørsmål
         run: |
           curl --fail --silent --show-error --output /dev/null \
             --header "apikey: $SUPABASE_KEY" \
-            "$SUPABASE_URL/rest/v1/sites?select=id&limit=1"
+            "$SUPABASE_URL/rest/v1/rpc/is_member"
