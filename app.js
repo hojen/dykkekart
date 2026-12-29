@@ -36,7 +36,7 @@ const CHOICES = {
 // ---------- Tilstand og små hjelpere ----------
 
 const state = {
-  status: 'loading',  // 'loading' | 'ready' | 'error'
+  status: 'loading',  // 'loading' | 'locked' (ikke logget inn) | 'ready' | 'error'
   sites: [],
   profile: null,      // { id, name, is_admin } når du er logget inn som medlem
   view: 'list',       // 'list' | 'detail' | 'form'
@@ -194,6 +194,11 @@ function renderList(matching, filters) {
   $('#reset-filters').hidden = !isFiltering;
   $('#site-list').innerHTML = shown.map(listItemHtml).join('');
   $('#list-message').textContent = listMessage(shown.length);
+
+  // Uten innlogging vises bare meldingen og knappen for å logge inn
+  const locked = state.status === 'locked';
+  filtersForm.classList.toggle('locked', locked);
+  $('#unlock').hidden = !locked;
 }
 
 function listItemHtml(site) {
@@ -210,6 +215,7 @@ function listItemHtml(site) {
 
 function listMessage(shownCount) {
   if (state.status === 'loading') return 'Laster dykkesteder …';
+  if (state.status === 'locked') return 'Dykkekartet er for medlemmer av Ishavsbyen dykkerklubb. Logg inn med navn og klubbkode for å se dykkestedene.';
   if (state.status === 'error') return 'Kunne ikke hente dykkestedene. Sjekk nettforbindelsen og last siden på nytt.';
   if (!state.sites.length) return 'Ingen dykkesteder ennå. Legg inn det første!';
   if (!shownCount) return 'Ingen steder passer filtrene.';
@@ -561,7 +567,7 @@ async function join() {
     state.profile = profile;
     const action = afterJoin; // nullstilles når dialogen lukkes
     joinDialog.close();
-    render();
+    await openMap();
     toast(`Velkommen, ${profile.name}!`);
     action?.();
   } catch {
@@ -590,7 +596,8 @@ async function signOut() {
   await db.signOut();
   state.profile = null;
   accountDialog.close();
-  render();
+  if (state.view === 'form') closeForm();
+  await openMap();
   toast('Du er logget ut.');
 }
 
@@ -622,14 +629,27 @@ function route() {
   if (site) flyTo(site);
 }
 
+// Dykkestedene er bare for medlemmer. Uten innlogging er kartet låst.
 async function loadSites() {
-  try {
-    state.sites = await db.fetchSites();
-    state.status = 'ready';
-  } catch {
-    if (state.status === 'loading') state.status = 'error';
+  if (!state.profile) {
+    state.sites = [];
+    state.status = 'locked';
+  } else {
+    try {
+      state.sites = await db.fetchSites();
+      state.status = 'ready';
+    } catch {
+      if (state.status !== 'ready') state.status = 'error'; // feiler en oppfriskning, står det gamle
+    }
   }
   render();
+}
+
+// Henter stedene og viser det adressen peker på: ved oppstart og når noen logger inn eller ut
+async function openMap() {
+  await loadSites();
+  route();
+  if (!state.selectedId) fitMapToSites();
 }
 
 // ---------- Oppstart ----------
@@ -702,6 +722,7 @@ function listen() {
 
   // Innlogging og konto
   $('#account').addEventListener('click', () => (state.profile ? openAccountDialog() : openJoinDialog()));
+  $('#unlock').addEventListener('click', openJoinDialog);
   $('#join-form').addEventListener('submit', (event) => {
     event.preventDefault();
     join();
@@ -720,16 +741,8 @@ async function start() {
   listen();
   render();
 
-  db.currentProfile()
-    .then((profile) => {
-      state.profile = profile;
-      render();
-    })
-    .catch(() => {}); // uten profil er du bare ikke logget inn
-
-  await loadSites();
-  route();
-  if (!state.selectedId) fitMapToSites();
+  state.profile = await db.currentProfile().catch(() => null); // uten profil er du ikke logget inn
+  await openMap();
 
   // Hold kartet ferskt: når noen endrer et sted, og når du kommer tilbake til fanen
   db.onSitesChanged(debounce(loadSites, 400));

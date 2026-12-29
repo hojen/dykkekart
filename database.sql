@@ -15,13 +15,15 @@ create table public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- De to neste brukes i reglene under. De kjører med eierens rettigheter, slik at
+-- regelen for profiles kan spørre om medlemskap uten å spørre seg selv i ring.
 create function public.is_member() returns boolean
-language sql stable set search_path = '' as $$
+language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.profiles where id = (select auth.uid()))
 $$;
 
 create function public.is_admin() returns boolean
-language sql stable set search_path = '' as $$
+language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.profiles where id = (select auth.uid()) and is_admin)
 $$;
 
@@ -187,13 +189,13 @@ alter table public.sites enable row level security;
 alter table private.club enable row level security;
 alter table private.site_history enable row level security;
 
--- Alle kan se kartet og navnene på dem som har bidratt.
+-- Bare medlemmer kan se dykkestedene og navnene på dem som har bidratt.
 -- Profiler lages og endres bare gjennom join_club.
-create policy "Alle kan se navn" on public.profiles
-  for select using (true);
+create policy "Medlemmer kan se navn" on public.profiles
+  for select to authenticated using (public.is_member());
 
-create policy "Alle kan se dykkestedene" on public.sites
-  for select using (true);
+create policy "Medlemmer kan se dykkestedene" on public.sites
+  for select to authenticated using (public.is_member());
 
 create policy "Medlemmer kan legge inn" on public.sites
   for insert to authenticated with check (public.is_member());
@@ -205,8 +207,8 @@ create policy "Egne steder kan slettes, administratorer kan slette alle" on publ
   for delete to authenticated using (created_by = (select auth.uid()) or public.is_admin());
 
 revoke all on public.profiles, public.sites from anon, authenticated;
-grant select on public.profiles, public.sites to anon, authenticated;
-grant insert, update, delete on public.sites to authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.sites to authenticated;
 grant execute on function public.is_member(), public.is_admin() to anon, authenticated;
 grant execute on function public.join_club(text, text), public.set_club_code(text) to authenticated;
 

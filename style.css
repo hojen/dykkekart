@@ -348,6 +348,10 @@ main {
 
 .message:empty { display: none; }
 
+/* Uten innlogging: bare overskriften, meldingen og knappen for å logge inn */
+#filters.locked > :not(.title-row) { display: none; }
+#unlock { display: flex; margin: 0 auto; }
+
 /* ---------- Ett dykkested ---------- */
 
 .subtitle {
