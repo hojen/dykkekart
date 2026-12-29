@@ -1,10 +1,12 @@
 # Dykkekart – Ishavsbyen dykkerklubb
 
-Et kart over dykkesteder i Tromsø og omegn. Alle kan se kartet. Medlemmer av
-klubben kan legge inn og oppdatere steder med dybde, forhold og praktisk info
-som parkering, adkomst og hvordan man kommer seg inn og ut av vannet.
+Et kart over dykkesteder i Tromsø og omegn, for medlemmer av klubben. Medlemmer
+logger inn med navn og klubbkode, og kan se, legge inn og oppdatere steder med
+dybde, forhold og praktisk info som parkering, adkomst og hvordan man kommer
+seg inn og ut av vannet.
 
-**Kartet ligger på <https://hojen.github.io/dykkekart/>**
+**Kartet ligger på <https://hojen.github.io/dykkekart/>** og er bygget inn på
+<https://www.isdykk.no/dykkekart>.
 
 ## Slik er det bygget
 
@@ -33,13 +35,16 @@ bruker i Supabase, og riktig klubbkode gir den brukeren en profil.
 
 | | Uten innlogging | Medlem | Administrator |
 |---|---|---|---|
-| Se kartet | ✓ | ✓ | ✓ |
+| Se dykkestedene | | ✓ | ✓ |
 | Legge inn og endre steder | | ✓ | ✓ |
 | Slette steder | | Bare egne | Alle |
 | Bytte klubbkode | | | ✓ |
 
 Den som logger inn med **administratorkoden** i stedet for klubbkoden, blir
 administrator.
+
+Låsen sitter i databasen, ikke bare i nettsiden: uten medlemsinnlogging gir
+den verken fra seg dykkesteder eller navn.
 
 ## For administratorer
 
@@ -57,12 +62,29 @@ administratorkoden, trykk på navnet ditt øverst og skriv inn ny kode.
 ## Vekkeren
 
 Gratisplanen i Supabase setter et prosjekt på pause etter en uke uten trafikk.
-Derfor henter en jobb på GitHub ett dykkested fra databasen hver morgen. Du
-finner den under **Actions → Vekker**.
+Derfor stiller en jobb på GitHub databasen et spørsmål hver morgen. Du finner
+den under **Actions → Vekker**.
 
 - **GitHub slår av jobben** etter 60 dager uten endringer i kodelageret, og
   sender en e-post først. Trykk *Enable workflow* under Actions for å slå den på igjen.
 - **Hvis kartet likevel står stille:** åpne prosjektet i Supabase og trykk *Restore project*.
+
+## På isdykk.no
+
+Siden `/dykkekart` på isdykk.no (Squarespace) viser kartet med denne koden i en
+kodeblokk:
+
+```html
+<p style="text-align:center"><a href="https://hojen.github.io/dykkekart/" target="_blank" rel="noopener">Åpne kartet i full skjerm</a></p>
+<iframe src="https://hojen.github.io/dykkekart/" title="Dykkekart" allow="geolocation; clipboard-write" style="width:100%; height:85vh; min-height:520px; border:0;"></iframe>
+```
+
+`allow` gjør at posisjonsknappen og «Kopier lenke» virker i rammen.
+
+På iPhone glemmer Safari innloggingen i rammen når nettleseren lukkes, fordi
+kartet ligger på en annen adresse enn isdykk.no. Åpnet i full skjerm husker
+den innloggingen. Får kartet en adresse under isdykk.no, for eksempel
+`kart.isdykk.no`, gjelder det samme i rammen.
 
 ## Oppdatere siden
 
